@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CloudSentinel Security Report</title>
+<style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f1117; color: #e0e0e0; margin: 0; padding: 40px; }
+    h1 { color: #ffffff; }
+    .meta { color: #999; margin-bottom: 30px; }
+    .summary { display: flex; gap: 20px; margin-bottom: 40px; }
+    .summary-card { background: #1a1d27; border-radius: 8px; padding: 20px; flex: 1; text-align: center; }
+    .summary-card .count { font-size: 32px; font-weight: bold; }
+    .critical { color: #ff4d4d; }
+    .high { color: #ff9800; }
+    .medium { color: #ffd700; }
+    .low { color: #4caf50; }
+    .finding { background: #1a1d27; border-left: 5px solid #ff4d4d; border-radius: 6px; padding: 20px; margin-bottom: 20px; }
+    .finding.HIGH { border-left-color: #ff9800; }
+    .finding.MEDIUM { border-left-color: #ffd700; }
+    .finding.LOW { border-left-color: #4caf50; }
+    .finding-title { font-size: 18px; font-weight: bold; color: #fff; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+    .badge.CRITICAL { background: #ff4d4d; color: #fff; }
+    .badge.HIGH { background: #ff9800; color: #fff; }
+    .badge.MEDIUM { background: #ffd700; color: #000; }
+    .badge.LOW { background: #4caf50; color: #fff; }
+    .section-label { color: #888; text-transform: uppercase; font-size: 11px; margin-top: 15px; margin-bottom: 4px; letter-spacing: 1px; }
+    pre { background: #0f1117; padding: 12px; border-radius: 4px; overflow-x: auto; color: #7ee787; }
+    a { color: #58a6ff; }
+</style>
+</head>
+<body>
+    <h1>CloudSentinel Security Report</h1>
+    <div class="meta">Generated: 2026-07-14 13:14:12 | Total findings: 14</div>
+
+    <div class="summary">
+        <div class="summary-card"><div class="count critical">5</div>Critical</div>
+        <div class="summary-card"><div class="count high">4</div>High</div>
+        <div class="summary-card"><div class="count medium">4</div>Medium</div>
+        <div class="summary-card"><div class="count low">1</div>Low</div>
+    </div>
+
+    
+<div class="finding CRITICAL">
+    <span class="finding-title">Security group allows ALL traffic from 0.0.0.0/0 — "sg-5cfc74f9925c250fa"</span>
+    <span class="badge CRITICAL">CRITICAL</span>
+    <div class="section-label">Risk Score</div>93/100 &nbsp; | &nbsp; CIS Control: CIS-4.3
+    <div class="section-label">Why it matters</div>ALL traffic (all ports/protocols) is open to the internet.
+    <div class="section-label">Attacker impact</div>Every port and protocol on the instance is reachable from the internet — the most severe network exposure possible short of disabling the firewall entirely.
+    <div class="section-label">MITRE ATT&CK</div>T1190 (Exploit Public-Facing Application)
+    <div class="section-label">Remediation</div><pre>aws ec2 revoke-security-group-ingress --group-id sg-5cfc74f9925c250fa \
+  --protocol all --cidr 0.0.0.0/0
+  # Then add specific, scoped ingress rules only for required ports</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html" target="_blank">https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html</a>
+</div>
+
+<div class="finding CRITICAL">
+    <span class="finding-title">S3 bucket is publicly readable — "cloudsentinel-demo-bucket"</span>
+    <span class="badge CRITICAL">CRITICAL</span>
+    <div class="section-label">Risk Score</div>92/100 &nbsp; | &nbsp; CIS Control: CIS-2.1
+    <div class="section-label">Why it matters</div>No public access block configuration found - bucket may be publicly accessible.
+    <div class="section-label">Attacker impact</div>Anyone on the internet can read bucket contents without authentication — reconnaissance, data exposure, possible credential leakage.
+    <div class="section-label">MITRE ATT&CK</div>T1530 (Data from Cloud Storage Object)
+    <div class="section-label">Remediation</div><pre>aws s3api put-public-access-block --bucket cloudsentinel-demo-bucket \
+  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" target="_blank">https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html</a>
+</div>
+
+<div class="finding CRITICAL">
+    <span class="finding-title">S3 bucket is publicly readable — "cloudsentinel-secure-bucket"</span>
+    <span class="badge CRITICAL">CRITICAL</span>
+    <div class="section-label">Risk Score</div>92/100 &nbsp; | &nbsp; CIS Control: CIS-2.1
+    <div class="section-label">Why it matters</div>No public access block configuration found - bucket may be publicly accessible.
+    <div class="section-label">Attacker impact</div>Anyone on the internet can read bucket contents without authentication — reconnaissance, data exposure, possible credential leakage.
+    <div class="section-label">MITRE ATT&CK</div>T1530 (Data from Cloud Storage Object)
+    <div class="section-label">Remediation</div><pre>aws s3api put-public-access-block --bucket cloudsentinel-secure-bucket \
+  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" target="_blank">https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html</a>
+</div>
+
+<div class="finding CRITICAL">
+    <span class="finding-title">S3 bucket policy allows wildcard principal — "cloudsentinel-demo-bucket"</span>
+    <span class="badge CRITICAL">CRITICAL</span>
+    <div class="section-label">Risk Score</div>90/100 &nbsp; | &nbsp; CIS Control: CIS-2.1.2
+    <div class="section-label">Why it matters</div>Bucket policy grants access to Principal: * (anyone).
+    <div class="section-label">Attacker impact</div>Bucket policy explicitly grants access to anyone on the internet — a more deliberate exposure than a missing access block.
+    <div class="section-label">MITRE ATT&CK</div>T1530 (Data from Cloud Storage Object)
+    <div class="section-label">Remediation</div><pre>aws s3api delete-bucket-policy --bucket cloudsentinel-demo-bucket
+  # Then reapply a scoped policy that does not use Principal: "*"</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-policy-language-overview.html" target="_blank">https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-policy-language-overview.html</a>
+</div>
+
+<div class="finding CRITICAL">
+    <span class="finding-title">EC2 instance has public IP with permissive security group — "i-2e3b3cebba5b69b57"</span>
+    <span class="badge CRITICAL">CRITICAL</span>
+    <div class="section-label">Risk Score</div>82/100 &nbsp; | &nbsp; CIS Control: CIS-4.4
+    <div class="section-label">Why it matters</div>Instance has a public IP and is attached to a security group allowing all traffic from the internet.
+    <div class="section-label">Attacker impact</div>The instance is directly reachable from the internet with no effective network-layer restriction — a primary initial-access vector.
+    <div class="section-label">MITRE ATT&CK</div>T1190 (Exploit Public-Facing Application)
+    <div class="section-label">Remediation</div><pre>aws ec2 modify-instance-attribute --instance-id i-2e3b3cebba5b69b57 --no-associate-public-ip-address
+  # Or restrict the attached security group to specific known IP ranges only</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-addressing.html" target="_blank">https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-addressing.html</a>
+</div>
+
+<div class="finding HIGH">
+    <span class="finding-title">Security group allows SSH from 0.0.0.0/0 — "sg-5cfc74f9925c250fa"</span>
+    <span class="badge HIGH">HIGH</span>
+    <div class="section-label">Risk Score</div>79/100 &nbsp; | &nbsp; CIS Control: CIS-4.1
+    <div class="section-label">Why it matters</div>SSH (port 22) is open to the internet (0.0.0.0/0).
+    <div class="section-label">Attacker impact</div>Server is open to brute-force and credential-stuffing attacks against SSH from anywhere on the internet.
+    <div class="section-label">MITRE ATT&CK</div>T1110 (Brute Force)
+    <div class="section-label">Remediation</div><pre>aws ec2 revoke-security-group-ingress --group-id sg-5cfc74f9925c250fa \
+  --protocol tcp --port 22 --cidr 0.0.0.0/0</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html" target="_blank">https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html</a>
+</div>
+
+<div class="finding HIGH">
+    <span class="finding-title">Security group allows RDP from 0.0.0.0/0 — "sg-5cfc74f9925c250fa"</span>
+    <span class="badge HIGH">HIGH</span>
+    <div class="section-label">Risk Score</div>77/100 &nbsp; | &nbsp; CIS Control: CIS-4.2
+    <div class="section-label">Why it matters</div>RDP (port 3389) is open to the internet (0.0.0.0/0).
+    <div class="section-label">Attacker impact</div>Windows hosts are exposed to brute-force and known RDP exploits (e.g. BlueKeep-class vulnerabilities) from the entire internet.
+    <div class="section-label">MITRE ATT&CK</div>T1110 (Brute Force)
+    <div class="section-label">Remediation</div><pre>aws ec2 revoke-security-group-ingress --group-id sg-5cfc74f9925c250fa \
+  --protocol tcp --port 3389 --cidr 0.0.0.0/0</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html" target="_blank">https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html</a>
+</div>
+
+<div class="finding HIGH">
+    <span class="finding-title">IAM user has console access without MFA — "test-admin"</span>
+    <span class="badge HIGH">HIGH</span>
+    <div class="section-label">Risk Score</div>73/100 &nbsp; | &nbsp; CIS Control: CIS-1.10
+    <div class="section-label">Why it matters</div>User has console (password) access but no MFA device registered.
+    <div class="section-label">Attacker impact</div>A phished or leaked password alone is enough to fully compromise this user's console access.
+    <div class="section-label">MITRE ATT&CK</div>T1078 (Valid Accounts)
+    <div class="section-label">Remediation</div><pre>aws iam enable-mfa-device --user-name test-admin \
+  --serial-number <device-arn> --authentication-code-1 <code1> --authentication-code-2 <code2>
+  # Or require MFA enrollment before next console login via IAM policy</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_enable_virtual.html" target="_blank">https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_enable_virtual.html</a>
+</div>
+
+<div class="finding HIGH">
+    <span class="finding-title">AdministratorAccess attached directly to user — "test-admin"</span>
+    <span class="badge HIGH">HIGH</span>
+    <div class="section-label">Risk Score</div>67/100 &nbsp; | &nbsp; CIS Control: CIS-1.16
+    <div class="section-label">Why it matters</div>AdministratorAccess is attached directly to this user.
+    <div class="section-label">Attacker impact</div>If this user's credentials are compromised, the attacker has full administrative control over the AWS account.
+    <div class="section-label">MITRE ATT&CK</div>T1078.004 (Valid Accounts: Cloud Accounts)
+    <div class="section-label">Remediation</div><pre>aws iam detach-user-policy --user-name test-admin \
+  --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+  # Then attach a least-privilege group/policy instead</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" target="_blank">https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html</a>
+</div>
+
+<div class="finding MEDIUM">
+    <span class="finding-title">S3 bucket not encrypted at rest — "cloudsentinel-demo-bucket"</span>
+    <span class="badge MEDIUM">MEDIUM</span>
+    <div class="section-label">Risk Score</div>53/100 &nbsp; | &nbsp; CIS Control: CIS-2.1.1
+    <div class="section-label">Why it matters</div>No server-side encryption configured - data at rest is unencrypted.
+    <div class="section-label">Attacker impact</div>If storage-layer access controls ever fail, unencrypted data is immediately readable with no additional barrier.
+    <div class="section-label">MITRE ATT&CK</div>T1530 (Data from Cloud Storage Object)
+    <div class="section-label">Remediation</div><pre>aws s3api put-bucket-encryption --bucket cloudsentinel-demo-bucket \
+  --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html" target="_blank">https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html</a>
+</div>
+
+<div class="finding MEDIUM">
+    <span class="finding-title">IAM account password policy is weak or missing — "account"</span>
+    <span class="badge MEDIUM">MEDIUM</span>
+    <div class="section-label">Risk Score</div>43/100 &nbsp; | &nbsp; CIS Control: CIS-1.8
+    <div class="section-label">Why it matters</div>No account password policy is configured.
+    <div class="section-label">Attacker impact</div>Weak password requirements make credential-stuffing and brute-force attacks against IAM console users significantly more effective.
+    <div class="section-label">MITRE ATT&CK</div>T1110 (Brute Force)
+    <div class="section-label">Remediation</div><pre>aws iam update-account-password-policy \
+  --minimum-password-length 14 --require-symbols --require-numbers \
+  --require-uppercase-characters --require-lowercase-characters</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html" target="_blank">https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html</a>
+</div>
+
+<div class="finding MEDIUM">
+    <span class="finding-title">S3 bucket versioning disabled — "cloudsentinel-demo-bucket"</span>
+    <span class="badge MEDIUM">MEDIUM</span>
+    <div class="section-label">Risk Score</div>41/100 &nbsp; | &nbsp; CIS Control: CIS-2.2
+    <div class="section-label">Why it matters</div>Versioning is not enabled - accidental deletions/overwrites are unrecoverable.
+    <div class="section-label">Attacker impact</div>An attacker (or accident) that deletes or overwrites objects leaves no recovery path — supports ransomware-style destructive attacks.
+    <div class="section-label">MITRE ATT&CK</div>T1485 (Data Destruction)
+    <div class="section-label">Remediation</div><pre>aws s3api put-bucket-versioning --bucket cloudsentinel-demo-bucket \
+  --versioning-configuration Status=Enabled</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html" target="_blank">https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html</a>
+</div>
+
+<div class="finding MEDIUM">
+    <span class="finding-title">Active IAM access key requires last-used verification — "test-admin/AKIARZPUZDIKJSYF7THE"</span>
+    <span class="badge MEDIUM">MEDIUM</span>
+    <div class="section-label">Risk Score</div>40/100 &nbsp; | &nbsp; CIS Control: CIS-1.12
+    <div class="section-label">Why it matters</div>Active access key - verify it is still in use (recommend get_access_key_last_used in production).
+    <div class="section-label">Attacker impact</div>Unused but active credentials are a silent risk — if ever leaked, there's no usage baseline to detect anomalous activity against.
+    <div class="section-label">MITRE ATT&CK</div>T1552 (Unsecured Credentials)
+    <div class="section-label">Remediation</div><pre>aws iam get-access-key-last-used --access-key-id test-admin/AKIARZPUZDIKJSYF7THE
+  # If unused: aws iam delete-access-key --user-name test-admin --access-key-id test-admin/AKIARZPUZDIKJSYF7THE</pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html" target="_blank">https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html</a>
+</div>
+
+<div class="finding LOW">
+    <span class="finding-title">IAM user has inline policies — "test-admin"</span>
+    <span class="badge LOW">LOW</span>
+    <div class="section-label">Risk Score</div>30/100 &nbsp; | &nbsp; CIS Control: CIS-1.15
+    <div class="section-label">Why it matters</div>User has 1 inline polic(ies) - harder to audit than managed policies.
+    <div class="section-label">Attacker impact</div>Inline policies are invisible to centralized policy audits, making privilege creep harder to detect over time.
+    <div class="section-label">MITRE ATT&CK</div>T1078.004 (Valid Accounts: Cloud Accounts)
+    <div class="section-label">Remediation</div><pre>aws iam list-user-policies --user-name test-admin
+  # Convert inline policy to a managed policy, then:
+  aws iam delete-user-policy --user-name test-admin --policy-name <inline-policy-name></pre>
+    <div class="section-label">Reference</div><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html" target="_blank">https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html</a>
+</div>
+
+</body>
+</html>
