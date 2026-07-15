@@ -189,6 +189,25 @@ Or trigger everything via the dashboard's "Run Scan" button, or `POST /scan` on 
 |---|---|---|
 | ![Dashboard](docs/screenshot-dashboard.png) | ![Report](docs/screenshot-report.png) | ![Swagger](docs/screenshot-swagger.png) |
 
+<details>
+<summary><strong>More screenshots</strong> — findings by severity, and the Passing tab</summary>
+
+Findings can be filtered by risk score, and passing checks are shown separately — not just failures.
+
+| Critical | High |
+|---|---|
+| ![Critical findings](docs/screenshot-findings-critical.png) | ![High findings](docs/screenshot-findings-high.png) |
+
+| Medium | Low |
+|---|---|
+| ![Medium findings](docs/screenshot-findings-medium.png) | ![Low findings](docs/screenshot-findings-low.png) |
+
+**Passing checks** — the 13 controls that passed this scan, not just the 14 that failed:
+
+![Passing checks](docs/screenshot-passing.png)
+
+</details>
+
 ## Roadmap
 
 - Historical scan storage + trend graphs
